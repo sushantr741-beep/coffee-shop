@@ -376,13 +376,197 @@
     });
   }
 
-  // Sticky Header Scroll Effect
-  const header = document.getElementById('header');
-  window.addEventListener('scroll', () => {
-    if (header) {
-      if (window.scrollY > 50) header.classList.add('scrolled');
-      else header.classList.remove('scrolled');
+  // --------------------------------------------------------------------------
+  // AI Sommelier - Pairing Recommender Logic
+  // --------------------------------------------------------------------------
+  (function initPairingRecommender() {
+    let currentQuizStep = 1;
+    const quizSelection = { vibe: null, flavor: null, pastry: null };
+
+    const pairingsDatabase = [
+      {
+        vibes: ['morning', 'focus'],
+        flavors: ['citrus', 'creamy'],
+        pastries: ['tart', 'croissant'],
+        drink: { name: 'Iced Uji Matcha Espresso', price: 6.75, image: 'assets/images/matcha-latte.jpg', desc: 'Ceremonial grade matcha layered with cold whole milk & espresso float.' },
+        pastry: { name: 'Zesty Lemon Curd Tart', price: 5.25, image: 'assets/images/artisanal-croissant.jpg', desc: 'Crisp pastry shell filled with organic San Francisco lemon curd.' },
+        matchRate: '99%',
+        notes: 'The crisp citrus notes of the lemon curd illuminate the grassy floral matcha and bold espresso ristretto float.'
+      },
+      {
+        vibes: ['cozy', 'morning'],
+        flavors: ['chocolate', 'nutty'],
+        pastries: ['croissant', 'cookie'],
+        drink: { name: 'Artisan Caramel Macchiato', price: 6.50, image: 'assets/images/caramel-macchiato.jpg', desc: 'Layered double espresso with golden caramel drizzle & oat milk.' },
+        pastry: { name: 'Toasted Almond Croissant', price: 5.75, image: 'assets/images/artisanal-croissant.jpg', desc: '81-layer French butter croissant filled with almond frangipane.' },
+        matchRate: '98%',
+        notes: 'The rich caramel drizzle and deep chocolate undertones complement the toasted almond frangipane butter layers.'
+      },
+      {
+        vibes: ['indulgent', 'cozy'],
+        flavors: ['chocolate', 'creamy'],
+        pastries: ['cookie', 'cake'],
+        drink: { name: 'Velvet Nitro Cold Brew', price: 6.25, image: 'assets/images/nitro-cold-brew.jpg', desc: 'Nitrogen-infused cold brew with velvety micro-foam head.' },
+        pastry: { name: 'Valrhona Cocoa Cookie', price: 4.75, image: 'assets/images/artisanal-croissant.jpg', desc: 'Decadent dark chocolate chunk cookie with Maldon sea salt.' },
+        matchRate: '97%',
+        notes: 'Cold brew nitrogen velvet microfoam softens the intense 70% dark Valrhona cocoa sea salt cookie.'
+      },
+      {
+        vibes: ['focus', 'indulgent'],
+        flavors: ['nutty', 'chocolate'],
+        pastries: ['croissant', 'cake'],
+        drink: { name: 'Cardamom Cinnamon Latte', price: 6.00, image: 'assets/images/caramel-macchiato.jpg', desc: 'Spiced single-origin espresso with steamed microfoam.' },
+        pastry: { name: 'Toasted Almond Croissant', price: 5.75, image: 'assets/images/artisanal-croissant.jpg', desc: 'Flaky almond frangipane French croissant.' },
+        matchRate: '96%',
+        notes: 'Warm cardamom and sweet cinnamon spice enhance the nutty toasted almond butter pastry.'
+      }
+    ];
+
+    const stepTitleEl = document.getElementById('quiz-step-title');
+    const stepDots = document.querySelectorAll('.step-dot');
+    const step1El = document.getElementById('quiz-step-1');
+    const step2El = document.getElementById('quiz-step-2');
+    const step3El = document.getElementById('quiz-step-3');
+    const resultEl = document.getElementById('quiz-result');
+
+    const resultDrinkImg = document.getElementById('result-drink-img');
+    const resultDrinkName = document.getElementById('result-drink-name');
+    const resultDrinkDesc = document.getElementById('result-drink-desc');
+    const resultDrinkPrice = document.getElementById('result-drink-price');
+
+    const resultPastryImg = document.getElementById('result-pastry-img');
+    const resultPastryName = document.getElementById('result-pastry-name');
+    const resultPastryDesc = document.getElementById('result-pastry-desc');
+    const resultPastryPrice = document.getElementById('result-pastry-price');
+
+    const harmonyPercentage = document.getElementById('harmony-percentage');
+    const harmonyBar = document.getElementById('harmony-bar');
+    const harmonyNotesText = document.getElementById('harmony-notes-text');
+    const pairingBundlePrice = document.getElementById('pairing-bundle-price');
+    const pairingOldPrice = document.getElementById('pairing-old-price');
+
+    const btnAddPairingBundle = document.getElementById('btn-add-pairing-bundle');
+    const btnRestartQuiz = document.getElementById('btn-restart-quiz');
+
+    let activeRecommendation = null;
+
+    function updateStepIndicator(step) {
+      currentQuizStep = step;
+      stepDots.forEach((dot, index) => {
+        if (index + 1 <= step) dot.classList.add('active');
+        else dot.classList.remove('active');
+      });
+
+      if (step === 1) {
+        if (stepTitleEl) stepTitleEl.textContent = 'Step 1: Select Your Current Vibe';
+        if (step1El) step1El.style.display = 'block';
+        if (step2El) step2El.style.display = 'none';
+        if (step3El) step3El.style.display = 'none';
+        if (resultEl) resultEl.style.display = 'none';
+      } else if (step === 2) {
+        if (stepTitleEl) stepTitleEl.textContent = 'Step 2: Preferred Flavor Notes';
+        if (step1El) step1El.style.display = 'none';
+        if (step2El) step2El.style.display = 'block';
+        if (step3El) step3El.style.display = 'none';
+        if (resultEl) resultEl.style.display = 'none';
+      } else if (step === 3) {
+        if (stepTitleEl) stepTitleEl.textContent = 'Step 3: Choose Pastry Style';
+        if (step1El) step1El.style.display = 'none';
+        if (step2El) step2El.style.display = 'none';
+        if (step3El) step3El.style.display = 'block';
+        if (resultEl) resultEl.style.display = 'none';
+      }
     }
-  });
+
+    // Step 1 Options
+    document.querySelectorAll('#quiz-step-1 .quiz-option-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        quizSelection.vibe = btn.getAttribute('data-vibe');
+        updateStepIndicator(2);
+      });
+    });
+
+    // Step 2 Options
+    document.querySelectorAll('#quiz-step-2 .quiz-option-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        quizSelection.flavor = btn.getAttribute('data-flavor');
+        updateStepIndicator(3);
+      });
+    });
+
+    // Step 3 Options -> Calculate & Show Result
+    document.querySelectorAll('#quiz-step-3 .quiz-option-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        quizSelection.pastry = btn.getAttribute('data-pastry');
+        showRecommendation();
+      });
+    });
+
+    function showRecommendation() {
+      // Find match in database
+      const match = pairingsDatabase.find(p => 
+        p.vibes.includes(quizSelection.vibe) || 
+        p.flavors.includes(quizSelection.flavor)
+      ) || pairingsDatabase[1];
+
+      activeRecommendation = match;
+
+      const drinkPrice = match.drink.price;
+      const pastryPrice = match.pastry.price;
+      const totalOriginal = drinkPrice + pastryPrice;
+      const bundleDiscountPrice = (totalOriginal * 0.85).toFixed(2); // 15% off
+
+      if (resultDrinkImg) resultDrinkImg.src = match.drink.image;
+      if (resultDrinkName) resultDrinkName.textContent = match.drink.name;
+      if (resultDrinkDesc) resultDrinkDesc.textContent = match.drink.desc;
+      if (resultDrinkPrice) resultDrinkPrice.textContent = `$${drinkPrice.toFixed(2)}`;
+
+      if (resultPastryImg) resultPastryImg.src = match.pastry.image;
+      if (resultPastryName) resultPastryName.textContent = match.pastry.name;
+      if (resultPastryDesc) resultPastryDesc.textContent = match.pastry.desc;
+      if (resultPastryPrice) resultPastryPrice.textContent = `$${pastryPrice.toFixed(2)}`;
+
+      if (harmonyPercentage) harmonyPercentage.textContent = `${match.matchRate} Match`;
+      if (harmonyBar) harmonyBar.style.width = match.matchRate;
+      if (harmonyNotesText) harmonyNotesText.textContent = `"${match.notes}"`;
+
+      if (pairingBundlePrice) pairingBundlePrice.textContent = `$${bundleDiscountPrice}`;
+      if (pairingOldPrice) pairingOldPrice.textContent = `$${totalOriginal.toFixed(2)}`;
+
+      // Hide quiz steps, show result
+      if (step1El) step1El.style.display = 'none';
+      if (step2El) step2El.style.display = 'none';
+      if (step3El) step3El.style.display = 'none';
+      if (resultEl) resultEl.style.display = 'block';
+
+      if (stepTitleEl) stepTitleEl.textContent = 'Sommelier Pairing Selected';
+    }
+
+    // Add Bundle to Cart
+    if (btnAddPairingBundle) {
+      btnAddPairingBundle.addEventListener('click', () => {
+        if (!activeRecommendation) return;
+
+        const bundleDiscountPrice = (activeRecommendation.drink.price + activeRecommendation.pastry.price) * 0.85;
+
+        addToCart({
+          id: 'bundle-' + Date.now(),
+          name: `${activeRecommendation.drink.name} + ${activeRecommendation.pastry.name} (Sommelier Bundle)`,
+          price: parseFloat(bundleDiscountPrice.toFixed(2)),
+          image: activeRecommendation.drink.image
+        });
+      });
+    }
+
+    // Restart Quiz
+    if (btnRestartQuiz) {
+      btnRestartQuiz.addEventListener('click', () => {
+        quizSelection.vibe = null;
+        quizSelection.flavor = null;
+        quizSelection.pastry = null;
+        updateStepIndicator(1);
+      });
+    }
+  })();
 
 })();

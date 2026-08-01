@@ -45,6 +45,7 @@
         <ul class="nav-links">
           <li><a href="#hero" class="nav-link active">3D World</a></li>
           <li><a href="#brew-lab" class="nav-link">3D Brew Lab</a></li>
+          <li><a href="#pairing" class="nav-link">AI Sommelier</a></li>
           <li><a href="#menu" class="nav-link">Menu</a></li>
           <li><a href="#roastery" class="nav-link">Roastery</a></li>
           <li><a href="#reserve" class="nav-link">Reservations</a></li>
@@ -259,6 +260,152 @@
           <span class="flavor-tag">Dark Cocoa</span>
           <span class="flavor-tag">Cinnamon</span>
           <span class="flavor-tag">Molasses</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI SOMMELIER - PAIRING RECOMMENDER SECTION -->
+  <section class="section-container" id="pairing">
+    <div class="section-header">
+      <span class="section-subtitle">AI Coffee Sommelier</span>
+      <h2 class="section-title">Pairing Recommender</h2>
+      <p class="section-desc">Discover your bespoke coffee & artisanal pastry pairing tailored to your mood, flavor preferences, and moment of the day.</p>
+    </div>
+
+    <div class="pairing-container glass-card">
+      <div class="pairing-quiz-header">
+        <div class="quiz-step-indicator">
+          <span class="step-dot active" data-step="1">1</span>
+          <div class="step-line"></div>
+          <span class="step-dot" data-step="2">2</span>
+          <div class="step-line"></div>
+          <span class="step-dot" data-step="3">3</span>
+        </div>
+        <div class="quiz-title-badge" id="quiz-step-title">Step 1: Select Your Current Vibe</div>
+      </div>
+
+      <!-- Step 1: Vibe / Mood -->
+      <div class="quiz-step-content active" id="quiz-step-1">
+        <div class="quiz-options-grid">
+          <button class="quiz-option-card" data-vibe="morning">
+            <div class="option-icon">🌅</div>
+            <h4>Morning Spark</h4>
+            <p>Bright, energizing, and refreshing start</p>
+          </button>
+          <button class="quiz-option-card" data-vibe="cozy">
+            <div class="option-icon">🛋️</div>
+            <h4>Cozy Afternoon</h4>
+            <p>Smooth, balanced, comforting harmony</p>
+          </button>
+          <button class="quiz-option-card" data-vibe="indulgent">
+            <div class="option-icon">🌙</div>
+            <h4>Twilight Indulgence</h4>
+            <p>Rich, sweet, dark & decadent pairing</p>
+          </button>
+          <button class="quiz-option-card" data-vibe="focus">
+            <div class="option-icon">⚡</div>
+            <h4>Deep Focus</h4>
+            <p>High caffeine, bold, clean espresso kick</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Flavor Notes -->
+      <div class="quiz-step-content" id="quiz-step-2" style="display: none;">
+        <div class="quiz-options-grid">
+          <button class="quiz-option-card" data-flavor="chocolate">
+            <div class="option-icon">🍫</div>
+            <h4>Caramel & Dark Cocoa</h4>
+            <p>Rich chocolate, butterscotch, warm sugar</p>
+          </button>
+          <button class="quiz-option-card" data-flavor="citrus">
+            <div class="option-icon">🫐</div>
+            <h4>Berry & Citrus Bloom</h4>
+            <p>Fruity, bright floral, clean acidity</p>
+          </button>
+          <button class="quiz-option-card" data-flavor="nutty">
+            <div class="option-icon">🥜</div>
+            <h4>Toasted Nut & Spice</h4>
+            <p>Hazelnut, almond frangipane, cinnamon</p>
+          </button>
+          <button class="quiz-option-card" data-flavor="creamy">
+            <div class="option-icon">🥛</div>
+            <h4>Velvet Cream & Vanilla</h4>
+            <p>Sweet vanilla bean, silky microfoam</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Pastry Style -->
+      <div class="quiz-step-content" id="quiz-step-3" style="display: none;">
+        <div class="quiz-options-grid">
+          <button class="quiz-option-card" data-pastry="croissant">
+            <div class="option-icon">🥐</div>
+            <h4>Flaky French Pastry</h4>
+            <p>Butter croissant, almond filling, puff pastry</p>
+          </button>
+          <button class="quiz-option-card" data-pastry="tart">
+            <div class="option-icon">🫐</div>
+            <h4>Fruit & Berry Tart</h4>
+            <p>Zesty lemon curd or fresh blueberry tart</p>
+          </button>
+          <button class="quiz-option-card" data-pastry="cookie">
+            <div class="option-icon">🍪</div>
+            <h4>Artisan Cocoa Cookie</h4>
+            <p>Valrhona dark chocolate & sea salt cookie</p>
+          </button>
+          <button class="quiz-option-card" data-pastry="cake">
+            <div class="option-icon">🍰</div>
+            <h4>Velvet Cake / Tiramisu</h4>
+            <p>Espresso-infused layered dessert</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recommendation Result Section -->
+      <div class="quiz-result-content" id="quiz-result" style="display: none;">
+        <div class="pairing-result-card">
+          <div class="result-badge">✨ Bespoke Sommelier Match (Save 15%)</div>
+          <div class="result-duo-grid">
+            <!-- Drink Card -->
+            <div class="duo-item">
+              <img id="result-drink-img" src="assets/images/caramel-macchiato.jpg" alt="Recommended Coffee">
+              <h4 id="result-drink-name">Artisan Caramel Macchiato</h4>
+              <p id="result-drink-desc">Layered double espresso with golden caramel drizzle.</p>
+              <div class="item-price" id="result-drink-price">$6.50</div>
+            </div>
+            <div class="duo-plus">+</div>
+            <!-- Pastry Card -->
+            <div class="duo-item">
+              <img id="result-pastry-img" src="assets/images/artisanal-croissant.jpg" alt="Recommended Pastry">
+              <h4 id="result-pastry-name">Toasted Almond Croissant</h4>
+              <p id="result-pastry-desc">81-layer French butter croissant with almond cream.</p>
+              <div class="item-price" id="result-pastry-price">$5.75</div>
+            </div>
+          </div>
+
+          <!-- Pairing Flavor Harmony Meter -->
+          <div class="pairing-harmony">
+            <div class="harmony-header">
+              <span>Flavor Harmony Match</span>
+              <span id="harmony-percentage" style="color: var(--accent-gold); font-weight: 700;">98% Match</span>
+            </div>
+            <div class="harmony-bar-bg">
+              <div class="harmony-bar-fill" id="harmony-bar" style="width: 98%;"></div>
+            </div>
+            <p class="harmony-notes" id="harmony-notes-text">The deep cocoa undertones of the espresso elevate the toasted almond frangipane, creating a velvety contrast on your palate.</p>
+          </div>
+
+          <!-- Action CTA -->
+          <div class="result-actions">
+            <button class="btn-primary" id="btn-add-pairing-bundle" style="width: 100%; justify-content: center; font-size: 1.05rem; padding: 1rem 1.8rem;">
+              <i data-lucide="shopping-bag"></i> Order Pairing Bundle — <span id="pairing-bundle-price">$10.40</span> <span class="old-price" id="pairing-old-price">$12.25</span>
+            </button>
+            <button class="btn-secondary" id="btn-restart-quiz" style="margin-top: 0.75rem; width: 100%; justify-content: center;">
+              <i data-lucide="rotate-ccw"></i> Try Different Vibe
+            </button>
+          </div>
         </div>
       </div>
     </div>
